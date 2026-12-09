@@ -83,6 +83,11 @@ class Settings:
     TIMEOUT_SEGUNDOS: float
     MODO_PRODUCAO: bool
 
+    # Configurações de bibliotecas web
+    SELENIUM_HEADLESS: bool
+    PYAUTOGUI_PAUSE: float
+    ERP_WORKERS: int
+
     #Alçadas de negócio
     LIMITE_ALCADA: float
     LIMITE_MARKETING: float
@@ -122,6 +127,10 @@ def load_settings() -> Settings:
         MAX_RETRIES=_parse_int('MAX_RETRIES', 3),
         TIMEOUT_SEGUNDOS=_parse_float('TIMEOUT_SEGUNDOS', 5.0),
         MODO_PRODUCAO=_parse_bool('MODO_PRODUCAO', False),
+
+        SELENIUM_HEADLESS= _parse_bool('SELENIUM_HEADLESS', False),
+        PYAUTOGUI_PAUSE= _parse_float('PYAUTOGUI_PAUSE', 0.5),
+        ERP_WORKERS= max(2, _parse_int('ERP_WORKERS', 3)),  # Garante no mínimo 2 workers
 
         LIMITE_ALCADA=_parse_float('LIMITE_ALCADA', 10000.00),
         LIMITE_MARKETING=_parse_float('LIMITE_MARKETING', 5000.00),
