@@ -110,12 +110,12 @@ class Settings:
     SMTP_USUARIO: str
     SMTP_SENHA: str
     EMAIL_REMETENTE: str
-    EMAIL_DESTINATARIOS: str
+    EMAIL_DESTINATARIO: str
 
     #Diretorios 
-    DIRETORIO_DADOS: Path
-    DIRETORIO_SADIA: Path
-    DIRETORIO_ESTADO: Path
+    DIR_DADOS: Path
+    DIR_SAIDA: Path
+    DIR_ESTADO: Path
 
 def load_settings() -> Settings:
     """
@@ -135,13 +135,13 @@ def load_settings() -> Settings:
         LIMITE_ALCADA=_parse_float('LIMITE_ALCADA', 10000.00),
         LIMITE_MARKETING=_parse_float('LIMITE_MARKETING', 5000.00),
 
-        PORTAL_URL=_parse_str('PORTAL_URL', 'https://localhost:8000/portal/login.html'),
+        PORTAL_URL=_parse_str('PORTAL_URL', 'http://localhost:8000/portal/login.html'),
         PORTAL_USUARIO=_parse_str('PORTAL_USUARIO', ''),
         PORTAL_SENHA=_parse_str('PORTAL_SENHA', ''),
 
-        CATALOGO_URL=_parse_str('CATALOGO_URL', 'https://localhost:8000/catalogo/'),
-        COTACAO_API_URL=_parse_str('COTACAO_API_URL', 'https://localhost:8000/api/cotacao'),
-        ERP_API_URL=_parse_str('ERP_API_URL', 'https://localhost:8000/api/erp/lancamento'),
+        CATALOGO_URL=_parse_str('CATALOGO_URL', 'http://localhost:8000/catalogo/'),
+        COTACAO_API_URL=_parse_str('COTACAO_API_URL', 'http://localhost:8000/api/cotacao'),
+        ERP_API_URL=_parse_str('ERP_API_URL', 'http://localhost:8000/api/erp/lancamentos'),
         ERP_API_TOKEN=_parse_str('ERP_API_TOKEN', ''),
 
         SMTP_HOST=_parse_str('SMTP_HOST', 'localhost'),
@@ -150,10 +150,10 @@ def load_settings() -> Settings:
         SMTP_USUARIO=_parse_str('SMTP_USUARIO', ''),
         SMTP_SENHA=_parse_str('SMTP_SENHA', ''),
         EMAIL_REMETENTE=_parse_str('EMAIL_REMETENTE', 'remetente@example.com'),
-        EMAIL_DESTINATARIOS=_parse_str('EMAIL_DESTINATARIOS', 'destinatario@example.com'),
-        DIRETORIO_DADOS=_parse_path('DIRETORIO_DADOS', RAIZ_DIR / 'dados'),
-        DIRETORIO_SADIA=_parse_path('DIRETORIO_SADIA', RAIZ_DIR / 'sadia'),
-        DIRETORIO_ESTADO=_parse_path('DIRETORIO_ESTADO', RAIZ_DIR / 'estado')
+        EMAIL_DESTINATARIO=_parse_str('EMAIL_DESTINATARIO', 'destinatario@example.com'),
+        DIR_DADOS=_parse_path('DIR_DADOS', RAIZ_DIR / 'dados'),
+        DIR_SAIDA=_parse_path('DIR_SAIDA', ROBO_DIR / 'saida'),
+        DIR_ESTADO=_parse_path('DIR_ESTADO', ROBO_DIR / 'estado')
     )
 
 def exibir_configuracoes(settings: Settings) -> None:
@@ -163,7 +163,5 @@ def exibir_configuracoes(settings: Settings) -> None:
     print("Configurações carregadas:")
     for campo in fields(settings):
         valor = getattr(settings, campo.name)
-        valor_exibido = '***' if (campo.name in CHAVES_SENSIVEIS and valor) else valor
+        valor_exibido = '****' if (campo.name in CHAVES_SENSIVEIS and valor) else valor
         print(f"{campo.name}: {valor_exibido} | Tipo: {type(valor)}")
-
-exibir_configuracoes(load_settings())
