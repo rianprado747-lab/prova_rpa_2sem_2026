@@ -31,6 +31,13 @@ def executar_comando(comando: str, limpar_estado: bool = False) -> int:
          executar_catalogo(logger)
          return 0
 
+        if comando == 'faturas':
+            from modules.faturas import executar_faturas
+
+            executar_faturas(logger)
+            return 0
+            
+
         if comando == "tudo":# registra log que o comando tudo foi chamado e executa todas as etapas do fluxo completo
             etapas = ["lote", "catalogo", "faturas", "erp", "portal", "email"]
             logger.info("Iniciando execução completa (comando 'tudo').")
