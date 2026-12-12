@@ -1,3 +1,9 @@
-packaging==25.0
-wheel==0.46.1
+beautifulsoup4==4.15.0
+httpx==0.29.0
+openpyxl==3.1.5
+pandas==3.1.2
+pypdf==7.3.1
+pytest==9.2.0
 python-dotenv==1.2.4
+requests==2.34.2
+tenacity==9.2.1
