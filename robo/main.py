@@ -38,6 +38,11 @@ def executar_comando(comando: str, limpar_estado: bool = False) -> int:
             executar_erp_api(logger)
             return 0
 
+        if comando == 'portal':
+            from modules.portal import executar_portal
+            executar_portal(logger)
+            return 0
+
         if comando == 'faturas':
             from modules.faturas import executar_faturas
 
