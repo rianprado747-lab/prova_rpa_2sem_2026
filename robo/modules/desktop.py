@@ -375,7 +375,7 @@ def executar_desktop(logger: logging.Logger) -> None:
 
     lancados = 0
     for item in aprovados:
-        id_pagamento = item["id_pagamento"].strip()
+        id_pagamento = item["id_pagamento"].strip().upper()
         cnpj = _formatar_cnpj_erp(item["cnpj"])
         valor = _formatar_valor_erp(item["valor"])
         vencimento = item["vencimento"].strip()
