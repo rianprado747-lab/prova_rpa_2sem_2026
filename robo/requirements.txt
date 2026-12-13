@@ -10,3 +10,4 @@ tenacity==9.2.1
 PyAutoGUI==0.9.54
 pillow==13.0.0
 python-xlib==0.33; sys_plataform == "linux"
+selenium==4.55.0
