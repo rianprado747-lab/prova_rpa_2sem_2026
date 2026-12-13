@@ -7,6 +7,7 @@ def executar_comando(comando: str, limpar_estado: bool = False) -> int:
     try:
         # importa as cnfiguracões e o logger para evitar erros de digitação de variáveis de ambiente antes de iniciar a execução'
         from config import settings, exibir_configuracoes
+        from modules.estado import limpar_estado as remover_arquivo_estado
         from modules.logger import configurar_logger
 
         logger = configurar_logger() #inicia o logger corporativo
@@ -15,6 +16,9 @@ def executar_comando(comando: str, limpar_estado: bool = False) -> int:
         return 1
 
     try:
+        if limpar_estado:
+            remover_arquivo_estado(logger)
+
         if comando == "config":# registra log que o comando config foi chamado e exibe as configurações carregadas
             logger.info("Exibindo configurações carregadas.")
             exibir_configuracoes(settings)
@@ -66,7 +70,7 @@ def executar_comando(comando: str, limpar_estado: bool = False) -> int:
             logger.info("Iniciando execução completa (comando 'tudo').")
             for i, etapa in enumerate(etapas):
                 # Limpa o estado apenas na primeira etapa para não apagar o progresso das seguintes
-                codigo = executar_comando(etapa, limpar_estado=(limpar_estado and i == 0))
+                codigo = executar_comando(etapa, limpar_estado=False)
                 if codigo != 0:
                     logger.error(f"Execução interrompida na etapa '{etapa}' (código {codigo}).")
                     return codigo

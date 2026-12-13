@@ -16,6 +16,7 @@ from tenacity import (
 )
 
 from config import settings
+from modules.estado import obter_item_estado, registrar_item_estado
 
 
 class ErroTransitorioERP(Exception):
@@ -61,6 +62,20 @@ def processar_lancamento_fatura(
 ) -> dict[str, Any]:
     """Envia uma fatura para POST /api/erp/lancamentos e interpreta o código HTTP."""
     numero = fatura["numero"]
+
+    # 1. Idempotência: se já foi lançada em execução anterior, não faz POST
+    salvo = obter_item_estado("erp", numero)
+    if salvo and salvo.get("status") in {"LANCADO", "JA_LANCADO"}:
+        logger.info(
+            f"Fatura {numero} já consta em estado.json -> JA_LANCADO (tentativas=0, sem POST)."
+        )
+        return {
+            "numero": numero,
+            "status": "JA_LANCADO",
+            "id_erp": salvo.get("id_erp", ""),
+            "tentativas": 0,
+        }
+
     payload = {
         "numero": numero,
         "documento": fatura["documento"],
@@ -89,6 +104,9 @@ def processar_lancamento_fatura(
                 "id_erp": id_erp,
                 "tentativas": tentativas,
             }
+            # 2. Grava incrementalmente no estado.json assim que o item conclui
+            registrar_item_estado("erp", numero, resultado)
+            return resultado
 
         if resp.status_code == 409:
             id_erp = str(corpo.get("id_erp") or corpo.get("id") or "")
@@ -101,6 +119,8 @@ def processar_lancamento_fatura(
                 "id_erp": id_erp,
                 "tentativas": tentativas,
             }
+            registrar_item_estado("erp", numero, resultado)
+            return resultado
 
         logger.error(
             f"Erro definitivo ao lançar fatura {numero}: HTTP {resp.status_code} (tentativas={tentativas})."

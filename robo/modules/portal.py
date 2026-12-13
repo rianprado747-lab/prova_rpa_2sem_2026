@@ -14,6 +14,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import Select, WebDriverWait
 
 from config import settings
+from modules.estado import obter_item_estado, registrar_item_estado
 
 CENTROS_CUSTO_POR_CATEGORIA: dict[str, str] = {
     "Tecnologia": "CC-100",
@@ -235,6 +236,24 @@ def executar_portal(logger: logging.Logger) -> None:
         aprovacoes: list[dict[str, str]] = []
         for fatura in pendencias:
             numero = fatura["numero"]
+
+            # Idempotência: se já foi aprovada em execução anterior, mantém centro_custo e protocolo
+            salvo = obter_item_estado("portal", numero)
+            if salvo and salvo.get("status") == "APROVADA":
+                logger.info(
+                    f"Fatura {numero} já aprovada em estado.json -> mantendo "
+                    f"centro_custo={salvo.get('centro_custo')} e protocolo={salvo.get('protocolo')}."
+                )
+                aprovacoes.append(
+                    {
+                        "numero": numero,
+                        "centro_custo": salvo.get("centro_custo", ""),
+                        "status": "APROVADA",
+                        "protocolo": salvo.get("protocolo", ""),
+                    }
+                )
+                continue
+
             valor = float(fatura["valor"])
 
             if valor > settings.LIMITE_ALCADA:
@@ -254,14 +273,15 @@ def executar_portal(logger: logging.Logger) -> None:
 
             try:
                 centro_custo, protocolo = _aprovar_fatura(driver, wait, fatura, logger)
-                aprovacoes.append(
-                    {
-                        "numero": numero,
-                        "centro_custo": centro_custo,
-                        "status": "APROVADA",
-                        "protocolo": protocolo,
-                    }
-                )
+                registro = {
+                    "numero": numero,
+                    "centro_custo": centro_custo,
+                    "status": "APROVADA",
+                    "protocolo": protocolo,  
+                }
+                # Grava incrementalmente em estado.json assim que a aprovação conclui
+                registrar_item_estado("portal", numero, registro)
+                aprovacoes.append(registro)
             except (TimeoutException, WebDriverException, ValueError) as erro:
                 logger.error(f"Falha ao aprovar fatura {numero}: {erro}")
 
