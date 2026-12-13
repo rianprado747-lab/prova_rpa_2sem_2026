@@ -22,27 +22,38 @@ def executar_comando(comando: str, limpar_estado: bool = False) -> int:
 
         if comando == 'lote':
             from modules.lote import executar_lotes
+            
             executar_lotes(logger)
             return 0
 
         if comando == "catalogo":
             from modules.catalogo import executar_catalogo
+
             executar_catalogo(logger)
             return 0
 
         if comando == 'erp':
             from modules.erp_api import executar_erp_api
+
             executar_erp_api(logger)
             return 0
 
         if comando == 'faturas':
             from modules.faturas import executar_faturas
+
             executar_faturas(logger)
             return 0
 
         if comando == 'desktop':
             from modules.desktop import executar_desktop
+
             executar_desktop(logger)
+            return 0
+
+        if comando == "email":
+            from modules.email_service import executar_email
+
+            executar_email(logger)
             return 0
             
         if comando == "tudo":# registra log que o comando tudo foi chamado e executa todas as etapas do fluxo completo
