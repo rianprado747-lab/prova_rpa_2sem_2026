@@ -126,7 +126,7 @@ cp .env.example .env
 
 Preencha os campos obrigátorios no robo/.env
 ```BOT_NAME=ContaFacilBot
-RA=632666
+RA=6326066
 MAX_RETRIES=3
 TIMEOUT_SEGUNDOS=5.0
 MODO_PRODUCAO=false
